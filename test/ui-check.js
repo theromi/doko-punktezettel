@@ -1,7 +1,7 @@
 'use strict';
 // Browser check: drives the real app in headless Chrome/Chromium over the DevTools protocol.
-// Usage: CHROME=/path/to/chrome npm run test:ui   (optional: SCREENSHOTS=dir, UI_TMP=dir)
-// Needs Node 22+ (global WebSocket). Not part of `npm test` because it needs a browser.
+// Usage: CHROME=/path/to/chrome node test/ui-check.js   (optional: SCREENSHOTS=dir, UI_TMP=dir)
+// Needs Node 22+ (global WebSocket). Not part of `node --test` because it needs a browser.
 const http = require('node:http');
 const fs = require('node:fs');
 const os = require('node:os');

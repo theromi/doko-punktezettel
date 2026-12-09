@@ -20,11 +20,11 @@ N ist der Spielwert ohne Bock: Re/Kontra und Sonderpunkte vorher einrechnen, Boc
 Keine Abhängigkeiten, kein Build. Node ≥ 20 nur für die Tests.
 
 ```sh
-npm start          # statischer Server auf http://localhost:8080
-npm test           # Logik, Speicherung und App-Abläufe (node:test)
-CHROME="/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" npm run test:ui
-                   # Browser-Check: bedient die App in Headless-Chrome (Node ≥ 22),
-                   # SCREENSHOTS=ordner speichert Bildschirmfotos
+python3 -m http.server 8080      # statischer Server auf http://localhost:8080
+node --test test/*.test.js       # Logik, Speicherung und App-Abläufe (node:test)
+CHROME="/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" node test/ui-check.js
+                                 # Browser-Check: bedient die App in Headless-Chrome (Node ≥ 22),
+                                 # SCREENSHOTS=ordner speichert Bildschirmfotos
 ```
 
 ## Deployment
