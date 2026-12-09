@@ -36,11 +36,12 @@
         </select>
       </label>
     </header>
+    <div id="update-banner" class="update-banner" hidden role="status"></div>
     <main id="screen" class="screen"></main>
     <nav id="tabbar" class="tabbar" hidden aria-label="Ansichten" role="tablist">
-      <button type="button" class="tab" role="tab" data-tab="tabelle" aria-selected="true">Tabelle</button>
-      <button type="button" class="tab" role="tab" data-tab="verlauf" aria-selected="false" tabindex="-1">Verlauf</button>
-      <button type="button" class="tab" role="tab" data-tab="statistik" aria-selected="false" tabindex="-1">Statistik</button>
+      <button type="button" class="tab" role="tab" id="tab-tabelle" aria-controls="screen" data-tab="tabelle" aria-selected="true">Tabelle</button>
+      <button type="button" class="tab" role="tab" id="tab-verlauf" aria-controls="screen" data-tab="verlauf" aria-selected="false" tabindex="-1">Verlauf</button>
+      <button type="button" class="tab" role="tab" id="tab-statistik" aria-controls="screen" data-tab="statistik" aria-selected="false" tabindex="-1">Statistik</button>
     </nav>
   </div>
   <div id="toast" class="toast" hidden role="status" aria-live="polite"></div>

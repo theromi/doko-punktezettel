@@ -2,10 +2,11 @@
   "name": "punktezettel",
   "private": true,
   "engines": {
-    "node": ">=18"
+    "node": ">=20"
   },
   "scripts": {
-    "test": "node js/state.test.js",
+    "test": "node --test test/*.test.js",
+    "test:ui": "node test/ui-check.js",
     "start": "python3 -m http.server 8080"
   }
 }

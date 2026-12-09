@@ -1,32 +1,10 @@
 (function (global) {
-  const PALETTE_LIGHT = [
-    '#E69F00',
-    '#56B4E9',
-    '#009E73',
-    '#A67C00',
-    '#0072B2',
-    '#D55E00',
-    '#CC79A7',
-    '#000000',
-    '#6B6B6B',
-    '#8854D0',
-  ];
-
-  const PALETTE_DARK = [
-    '#E69F00',
-    '#56B4E9',
-    '#009E73',
-    '#F0E442',
-    '#3D8BFD',
-    '#D55E00',
-    '#CC79A7',
-    '#E8E8E8',
-    '#B0B0B0',
-    '#B280D9',
-  ];
-
-  const DASHES = ['', '6 3', '2 3', '8 3 2 3', '1 3', '10 4', '4 2 1 2', '3 1', '12 3', '5 5'];
-  const MARKERS = ['circle', 'square', 'triangle', 'diamond', 'cross', 'star', 'plus', 'wye', 'triangle-down', 'hex'];
+  // One entry per seat (max. 6 players). Colour, dash pattern and marker differ together,
+  // so lines stay distinguishable without colour.
+  const PALETTE_LIGHT = ['#E69F00', '#56B4E9', '#009E73', '#CC79A7', '#0072B2', '#D55E00'];
+  const PALETTE_DARK = ['#E69F00', '#56B4E9', '#009E73', '#F0E442', '#3D8BFD', '#D55E00'];
+  const DASHES = ['', '6 3', '2 3', '8 3 2 3', '1 3', '10 4'];
+  const MARKERS = ['circle', 'square', 'triangle', 'diamond', 'cross', 'star'];
 
   function state() {
     return global.Pz.state;
@@ -49,20 +27,12 @@
         return 'M' + (x - r) + ',' + (y - r) + 'h' + 2 * r + 'v' + 2 * r + 'h' + -2 * r + 'z';
       case 'triangle':
         return 'M' + x + ',' + (y - r) + 'L' + (x + r) + ',' + (y + r) + 'L' + (x - r) + ',' + (y + r) + 'z';
-      case 'triangle-down':
-        return 'M' + x + ',' + (y + r) + 'L' + (x + r) + ',' + (y - r) + 'L' + (x - r) + ',' + (y - r) + 'z';
       case 'diamond':
         return 'M' + x + ',' + (y - r) + 'L' + (x + r) + ',' + y + 'L' + x + ',' + (y + r) + 'L' + (x - r) + ',' + y + 'z';
       case 'cross':
         return 'M' + (x - r) + ',' + (y - r) + 'L' + (x + r) + ',' + (y + r) + 'M' + (x + r) + ',' + (y - r) + 'L' + (x - r) + ',' + (y + r);
-      case 'plus':
-        return 'M' + (x - r) + ',' + y + 'H' + (x + r) + 'M' + x + ',' + (y - r) + 'V' + (y + r);
       case 'star':
         return 'M' + x + ',' + (y - r) + 'L' + (x + r * 0.4) + ',' + (y + r * 0.3) + 'L' + (x + r) + ',' + (y + r * 0.3) + 'L' + (x + r * 0.5) + ',' + (y + r * 0.7) + 'L' + (x + r * 0.7) + ',' + (y + r) + 'L' + x + ',' + (y + r * 0.75) + 'L' + (x - r * 0.7) + ',' + (y + r) + 'L' + (x - r * 0.5) + ',' + (y + r * 0.7) + 'L' + (x - r) + ',' + (y + r * 0.3) + 'L' + (x - r * 0.4) + ',' + (y + r * 0.3) + 'z';
-      case 'wye':
-        return 'M' + x + ',' + y + 'L' + x + ',' + (y - r) + 'M' + x + ',' + y + 'L' + (x + r * 0.87) + ',' + (y + r * 0.5) + 'M' + x + ',' + y + 'L' + (x - r * 0.87) + ',' + (y + r * 0.5);
-      case 'hex':
-        return 'M' + (x + r) + ',' + y + 'L' + (x + r / 2) + ',' + (y + r * 0.87) + 'L' + (x - r / 2) + ',' + (y + r * 0.87) + 'L' + (x - r) + ',' + y + 'L' + (x - r / 2) + ',' + (y - r * 0.87) + 'L' + (x + r / 2) + ',' + (y - r * 0.87) + 'z';
       default:
         return 'M' + (x + r) + ',' + y + 'A' + r + ',' + r + ' 0 1 1 ' + (x - r) + ',' + y + 'A' + r + ',' + r + ' 0 1 1 ' + (x + r) + ',' + y;
     }
@@ -86,6 +56,10 @@
 
   function fmt(v) {
     return (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v);
+  }
+
+  function fmtAxis(v) {
+    return (v < 0 ? '−' : '') + Math.abs(v);
   }
 
   function buildData(players, hands) {
@@ -141,6 +115,7 @@
     if (err >= 7.5) s = step * 10;
     else if (err >= 3.5) s = step * 5;
     else if (err >= 1.5) s = step * 2;
+    s = Math.max(1, s); // scores are whole numbers
     const start = Math.ceil(min / s) * s;
     const ticks = [];
     for (let v = start; v <= max + 1e-9; v += s) {
@@ -221,7 +196,7 @@
       );
       svg.appendChild(
         el('text', { x: m.left - 8, y: y + 4, class: 'axis-label', 'text-anchor': 'end' }, [
-          textNode(String(t)),
+          textNode(fmtAxis(t)),
         ])
       );
     }
@@ -273,7 +248,7 @@
             d: mp,
             class: 'series-marker',
             stroke: color,
-            fill: marker === 'cross' || marker === 'plus' || marker === 'wye' ? 'none' : color,
+            fill: marker === 'cross' ? 'none' : color,
           })
         );
       });
@@ -286,9 +261,12 @@
     players.forEach((p, idx) => {
       const li = document.createElement('li');
       li.className = 'graph-legend-item';
-      const swatch = document.createElement('span');
-      swatch.className = 'graph-swatch';
-      swatch.style.background = pal[idx % pal.length];
+      const color = pal[idx % pal.length];
+      const marker = MARKERS[idx % MARKERS.length];
+      const swatch = el('svg', { class: 'graph-swatch', viewBox: '0 0 28 12', width: 28, height: 12, 'aria-hidden': 'true' }, [
+        el('line', { x1: 1, y1: 6, x2: 27, y2: 6, class: 'series-line', stroke: color, 'stroke-dasharray': DASHES[idx % DASHES.length] || null }),
+        el('path', { d: markerPath(marker, 14, 6, 4), class: 'series-marker', stroke: color, fill: marker === 'cross' ? 'none' : color }),
+      ]);
       const name = document.createElement('span');
       name.textContent = p.name;
       const val = document.createElement('span');

@@ -15,15 +15,12 @@
   --focus: #0b57d0;
   --shadow: 0 8px 28px rgba(0, 0, 0, 0.14);
   --header-bg: rgba(246, 244, 239, 0.92);
-  --fab-bg: #1b5e20;
-  --fab-fg: #ffffff;
   --toast-bg: #2c2d31;
   --toast-fg: #ffffff;
   --radius: 12px;
   --tap: 44px;
   --safe-bottom: env(safe-area-inset-bottom, 0px);
   --safe-top: env(safe-area-inset-top, 0px);
-  --tabbar-h: 56px;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -43,8 +40,6 @@
     --focus: #8ab4f8;
     --shadow: 0 8px 28px rgba(0, 0, 0, 0.45);
     --header-bg: rgba(20, 21, 24, 0.92);
-    --fab-bg: #7dcea0;
-    --fab-fg: #102218;
     --toast-bg: #f0efe9;
     --toast-fg: #141518;
   }
@@ -66,8 +61,6 @@
   --focus: #8ab4f8;
   --shadow: 0 8px 28px rgba(0, 0, 0, 0.45);
   --header-bg: rgba(20, 21, 24, 0.92);
-  --fab-bg: #7dcea0;
-  --fab-fg: #102218;
   --toast-bg: #f0efe9;
   --toast-fg: #141518;
   color-scheme: dark;
@@ -100,8 +93,11 @@ body {
   min-height: 100dvh;
 }
 
+/* Header, screen and tab bar stack in one viewport-high column: the screen scrolls,
+   nothing floats over it. */
 #app {
-  min-height: 100dvh;
+  height: 100vh;
+  height: 100dvh;
   display: flex;
   flex-direction: column;
   max-width: 900px;
@@ -152,13 +148,40 @@ body {
   font-size: 0.9rem;
 }
 
+.update-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 16px;
+  background: var(--surface-2);
+  border-bottom: 1px solid var(--border);
+  font-weight: 600;
+}
+
+.update-banner[hidden] {
+  display: none;
+}
+
+.update-banner .btn {
+  min-height: 36px;
+  padding: 4px 12px;
+}
+
 .screen {
   flex: 1;
-  padding: 16px 16px calc(var(--tabbar-h) + var(--safe-bottom) + 24px);
+  min-height: 0;
+  overflow: auto;
+  padding: 16px 12px;
 }
 
 .screen.no-tabs {
   padding-bottom: calc(24px + var(--safe-bottom));
+}
+
+.screen.is-table {
+  display: flex;
+  flex-direction: column;
 }
 
 h2 {
@@ -251,10 +274,39 @@ h2 {
   margin: 12px 0;
 }
 
+fieldset.name-list {
+  border: 0;
+  padding: 0;
+  min-width: 0;
+}
+
 .name-row {
   display: flex;
   gap: 8px;
   align-items: center;
+}
+
+.dealer-pick {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: var(--tap);
+  color: var(--muted);
+  font-size: 0.85rem;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.dealer-pick input {
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  accent-color: var(--accent);
+}
+
+.dealer-pick:has(input:checked) {
+  color: var(--fg);
+  font-weight: 700;
 }
 
 .name-row input {
@@ -280,13 +332,27 @@ h2 {
   min-height: 1.2em;
 }
 
-.sheet-toolbar {
+.table-toolbar {
   display: flex;
-  align-items: center;
+  align-items: flex-end;
   justify-content: space-between;
   flex-wrap: wrap;
-  gap: 12px;
+  gap: 8px 12px;
   margin-bottom: 12px;
+}
+
+.table-meta h2 {
+  margin-bottom: 2px;
+}
+
+.table-meta .sub {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+.table-meta .bock-badge {
+  margin-left: 0;
 }
 
 .toolbar-actions {
@@ -295,14 +361,12 @@ h2 {
   gap: 8px;
 }
 
-.sheet-toolbar .sub {
-  color: var(--muted);
-  font-size: 0.9rem;
-}
-
+/* Sized to its rows, shrinks (and scrolls) when the screen is full; header and
+   totals stay visible because they are sticky inside it. */
 .table-scroll {
+  flex: 0 1 auto;
+  min-height: 7rem;
   overflow: auto;
-  max-height: min(62dvh, 640px);
   border: 1px solid var(--border);
   border-radius: var(--radius);
   background: var(--surface);
@@ -310,19 +374,37 @@ h2 {
   overscroll-behavior: contain;
 }
 
+/* Fixed layout: up to 6 player columns share the width, no sideways scrolling. */
 table.sheet {
+  table-layout: fixed;
   border-collapse: separate;
   border-spacing: 0;
   width: 100%;
-  min-width: 480px;
+}
+
+table.sheet col.col-hand {
+  width: 2.75rem;
 }
 
 table.sheet th,
 table.sheet td {
-  padding: 10px 12px;
+  padding: 8px 2px;
   text-align: center;
   border-bottom: 1px solid var(--border);
   white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+@media (min-width: 480px) {
+  table.sheet col.col-hand {
+    width: 3.5rem;
+  }
+
+  table.sheet th,
+  table.sheet td {
+    padding: 10px 8px;
+  }
 }
 
 table.sheet thead th {
@@ -354,10 +436,51 @@ table.sheet tbody tr[data-hand-index]:hover {
 }
 
 table.sheet tbody th {
-  text-align: left;
   color: var(--muted);
   font-weight: 600;
   font-size: 0.9rem;
+  line-height: 1.1;
+}
+
+.row-edit {
+  padding: 2px 4px;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.tags {
+  display: block;
+  font-size: 0.6rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  color: var(--accent);
+}
+
+.tag {
+  text-decoration: none;
+  margin: 0 1px;
+}
+
+table.sheet .empty-row td {
+  padding: 16px 12px;
+  color: var(--muted);
+  white-space: normal;
+}
+
+.new-hand {
+  flex-shrink: 0;
+  width: 100%;
+  margin-top: auto;
+  min-height: 52px;
+  font-size: 1.05rem;
+}
+
+.screen.is-table .table-scroll {
+  margin-bottom: 12px;
 }
 
 table.sheet td {
@@ -404,44 +527,10 @@ table.sheet td {
   color: var(--muted);
 }
 
-.hint {
-  margin: 12px 0 0;
-  color: var(--muted);
-  font-size: 0.9rem;
-}
-
-.fab {
-  position: fixed;
-  right: 18px;
-  bottom: calc(var(--tabbar-h) + var(--safe-bottom) + 18px);
-  z-index: 25;
-  min-height: 56px;
-  min-width: 56px;
-  padding: 0 20px;
-  border: none;
-  border-radius: 28px;
-  background: var(--fab-bg);
-  color: var(--fab-fg);
-  font: inherit;
-  font-weight: 700;
-  box-shadow: var(--shadow);
-  cursor: pointer;
-}
-
-.fab:hover {
-  filter: brightness(1.05);
-}
-
 .tabbar {
-  position: fixed;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  z-index: 30;
+  flex-shrink: 0;
   display: flex;
   justify-content: space-around;
-  max-width: 900px;
-  margin: 0 auto;
   padding: 6px 8px calc(6px + var(--safe-bottom));
   background: var(--header-bg);
   backdrop-filter: blur(10px);
@@ -464,16 +553,16 @@ table.sheet td {
   cursor: pointer;
 }
 
-.tab[aria-current="page"],
 .tab[aria-selected="true"] {
   background: var(--surface-2);
   color: var(--fg);
 }
 
+/* At the top, so it never hides the totals row or "Neue Runde". */
 .toast {
   position: fixed;
   left: 50%;
-  bottom: calc(var(--tabbar-h) + var(--safe-bottom) + 84px);
+  top: calc(var(--safe-top) + 64px);
   transform: translateX(-50%);
   z-index: 60;
   max-width: min(90vw, 420px);
@@ -574,6 +663,63 @@ dialog.confirm::backdrop {
   margin: 14px 0 8px;
 }
 
+.field-hint {
+  color: var(--muted);
+  font-size: 0.85rem;
+  font-weight: 400;
+}
+
+.field-inline {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 14px;
+}
+
+.field-inline .field-label {
+  margin: 0;
+}
+
+.field-inline select {
+  min-height: var(--tap);
+  min-width: 10rem;
+  padding: 4px 10px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--bg);
+  color: var(--fg);
+  font: inherit;
+}
+
+.bock-row {
+  align-items: center;
+  margin-top: 10px;
+}
+
+.lineup {
+  margin-top: 4px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 0 12px;
+}
+
+.lineup summary {
+  min-height: var(--tap);
+  display: flex;
+  align-items: center;
+  color: var(--muted);
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+
+.lineup[open] {
+  padding-bottom: 12px;
+}
+
+.lineup .field-inline {
+  margin-top: 4px;
+}
+
 .chip-row {
   display: flex;
   flex-wrap: wrap;
@@ -606,10 +752,14 @@ dialog.confirm::backdrop {
 }
 
 .chip .chip-sub {
-  display: block;
+  display: none;
   font-size: 0.7rem;
   font-weight: 600;
   opacity: 0.85;
+}
+
+.chip.is-paused .chip-sub {
+  display: block;
 }
 
 .stepper {
@@ -674,6 +824,21 @@ dialog.confirm::backdrop {
   flex: 1;
 }
 
+/* The entry sheet can be taller than the screen: keep its buttons in reach, and keep
+   focused or scrolled-to elements clear of them. */
+dialog.sheet {
+  scroll-padding-bottom: calc(88px + var(--safe-bottom));
+}
+
+.sheet-panel .sheet-actions {
+  position: sticky;
+  bottom: 0;
+  margin: 16px -16px calc(-16px - var(--safe-bottom));
+  padding: 12px 16px calc(12px + var(--safe-bottom));
+  background: var(--surface);
+  border-top: 1px solid var(--border);
+}
+
 .graph-wrap {
   background: var(--surface);
   border: 1px solid var(--border);
@@ -731,12 +896,8 @@ dialog.confirm::backdrop {
 }
 
 .graph-swatch {
-  width: 14px;
-  height: 14px;
-  border-radius: 3px;
-  display: inline-block;
-  border: 1px solid var(--border);
-  border: 1px solid color-mix(in srgb, var(--fg) 20%, transparent);
+  flex-shrink: 0;
+  overflow: visible;
 }
 
 .graph-legend-total {
@@ -819,10 +980,6 @@ table.stats tbody tr:last-child td {
   .screen {
     padding-left: 24px;
     padding-right: 24px;
-  }
-
-  .fab {
-    right: max(18px, calc((100vw - 900px) / 2 + 18px));
   }
 }
 

@@ -1,4 +1,4 @@
-const CACHE = 'punktezettel-v5';
+const CACHE = 'punktezettel-v6';
 const CACHE_PREFIX = 'punktezettel-';
 // Deploy: any static host. HTTPS required for service worker (localhost exempt).
 // Classic scripts (no ES modules) work over HTTP(S); file:// is unsupported for SW.
@@ -24,7 +24,8 @@ const ASSETS = [
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
-    caches.open(CACHE).then((cache) => cache.addAll(ASSETS))
+    // cache: 'reload' bypasses the HTTP cache, so a new version never stores stale files.
+    caches.open(CACHE).then((cache) => cache.addAll(ASSETS.map((url) => new Request(url, { cache: 'reload' }))))
   );
 });
 
@@ -50,7 +51,7 @@ self.addEventListener('message', (event) => {
 self.addEventListener('fetch', (event) => {
   const req = event.request;
   if (req.method !== 'GET') return;
-  // Only handle same-origin; let CDN/other origins pass through.
+  // Only handle same-origin requests.
   let url = null;
   try {
     url = new URL(req.url);
